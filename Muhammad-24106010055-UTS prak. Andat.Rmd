@@ -1,0 +1,173 @@
+---
+title: "UTS Praktikum Analisis Data Kategorik"
+author: "Muhammad"
+date: "`r Sys.Date()`"
+output: html_document
+---
+# ======= Soal 1 =======
+
+# ======================
+# A. BINOMIAL
+# ======================
+```{r}
+dbinom(9, size = 12, prob = 0.7)
+```
+
+```{r}
+x1 = 0:12
+peluang = dbinom(x1, size = 12, prob = 0.7)
+data.frame(x1, peluang)
+```
+
+```{r}
+barplot(peluang, names.arg=x1, col="skyblue",
+        main="Distribusi Binomial",
+        xlab="Jumlah Sembuh",
+        ylab="Peluang")
+```
+# ======================
+# B. POISSON
+# ======================
+```{r}
+dpois(7, lambda = 5)
+```
+
+```{r}
+x2 = 0:10
+peluang2 = dpois(x2, lambda = 5)
+data.frame(x2, peluang2)
+```
+
+```{r}
+barplot(peluang2, names.arg=x2, col="lightgreen",
+        main="Distribusi Poisson",
+        xlab="Jumlah Pasien",
+        ylab="Peluang")
+```
+# ======= Soal 2 =======
+```{r}
+data = matrix(c(15,5,
+                 20,25),
+               nrow=2,
+               byrow=TRUE)
+
+rownames(data) = c("Kurang","Baik")
+colnames(data) = c("Tidak_Lulus","Lulus")
+
+data
+```
+
+```{r}
+# Chi Square
+chisq.test(data, correct=FALSE)
+```
+
+```{r}
+# Risk
+risk_kurang = 15/20
+risk_baik   = 20/45
+risk_kurang
+risk_baik
+```
+
+```{r}
+# BR
+BR = risk_kurang - risk_baik
+BR
+```
+```{r}
+# RR
+RR <- risk_kurang / risk_baik
+RR
+```
+
+```{r}
+# OR
+OR = (15*25)/(5*20)
+OR
+```
+
+```{r}
+# Confidence Interval BR, OR, dan RR
+a <- 15
+b <- 5
+c <- 20
+d <- 25
+
+n1 <- a+b
+n0 <- c+d
+
+p1 <- a/n1
+p0 <- c/n0
+
+# BR
+BR <- p1-p0
+SE_BR <- sqrt((p1*(1-p1))/n1 + (p0*(1-p0))/n0)
+CI_BR <- c(BR-1.96*SE_BR, BR+1.96*SE_BR)
+
+# RR
+RR <- p1/p0
+SE_RR <- sqrt((1/a - 1/n1) + (1/c - 1/n0))
+CI_RR <- exp(log(RR) + c(-1,1)*1.96*SE_RR)
+
+# OR
+OR <- (a*d)/(b*c)
+SE_OR <- sqrt(1/a + 1/b + 1/c + 1/d)
+CI_OR <- exp(log(OR) + c(-1,1)*1.96*SE_OR)
+
+BR
+CI_BR
+RR
+CI_RR
+OR
+CI_OR
+```
+
+
+# ======= Soal 3 =======
+```{r}
+# Data
+data <- array(c(156,43,
+                59,422,
+                413,105,
+                110,71),
+dim=c(2,2,2),
+dimnames=list(
+Mobil=c("Standar","Kecil"),
+Kecelakaan=c("Tabrakan","Berguling"),
+Keparahan=c("Parah","Tidak_Parah")
+))
+data
+```
+
+```{r}
+# CMH
+mantelhaen.test(data)
+```
+
+```{r}
+# Log-linear
+df <- as.data.frame.table(data)
+names(df) <- c("Mobil","Kecelakaan","Keparahan","Freq")
+df
+```
+
+```{r}
+model1 <- glm(Freq ~ Mobil*Kecelakaan*Keparahan,
+              family=poisson,data=df)
+model1
+```
+
+```{r}
+model2 <- glm(Freq ~ (Mobil+Kecelakaan+Keparahan)^2,
+              family=poisson,data=df)
+model2
+```
+
+```{r}
+anova(model2,model1,test="Chisq")
+```
+
+```{r}
+summary(model1)
+```
